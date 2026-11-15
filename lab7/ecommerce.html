@@ -310,141 +310,155 @@
 
   <!-- STORE INTERACTIVITY JS -->
   <script>
-    // Product Catalog Data
-    const products = [
-      { id: 1, name: "Wireless Headphones", price: 199.99, image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&auto=format&fit=crop", rating: 5 },
-      { id: 2, name: "Smart Fitness Watch", price: 149.99, image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&auto=format&fit=crop", rating: 4 },
-      { id: 3, name: "Mechanical Keyboard", price: 89.99, image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=500&auto=format&fit=crop", rating: 5 },
-      { id: 4, name: "Ergonomic Gaming Mouse", price: 59.99, image: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=500&auto=format&fit=crop", rating: 4 }
-    ];
+  const API_URL = "http://localhost:3000";
+  let products = [];
+  let cart = [];
 
-    let cart = [];
+  // 1. Fetch & Render Products from NestJS
+  async function loadProducts() {
+    const res = await fetch(`${API_URL}/products`);
+    products = await res.json();
 
-    // Render Products Grid
-    function renderProducts() {
-      const container = document.getElementById("productList");
-      container.innerHTML = products.map(product => `
-        <div class="col-sm-6 col-lg-3">
-          <div class="card h-100 border-0 shadow-sm product-card">
-            <img src="${product.image}" class="card-img-top" alt="${product.name}" style="height: 200px; object-fit: cover;">
-            <div class="card-body d-flex flex-column">
-              <div class="text-warning mb-1">
-                ${'<i class="bi bi-star-fill"></i>'.repeat(product.rating)}
-              </div>
-              <h5 class="card-title fw-bold fs-6 mb-2">${product.name}</h5>
-              <div class="mt-auto d-flex align-items-center justify-content-between pt-2">
-                <span class="fs-5 fw-bold text-primary">$${product.price.toFixed(2)}</span>
-                <button class="btn btn-outline-primary btn-sm rounded-circle p-2" onclick="addToCart(${product.id})" title="Add to Cart">
-                  <i class="bi bi-plus-lg"></i>
-                </button>
-              </div>
+    const container = document.getElementById("productList");
+    container.innerHTML = products.map(product => `
+      <div class="col-sm-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm product-card">
+          <img src="${product.image}" class="card-img-top" alt="${product.name}" style="height: 200px; object-fit: cover;">
+          <div class="card-body d-flex flex-column">
+            <div class="text-warning mb-1">${'<i class="bi bi-star-fill"></i>'.repeat(product.rating)}</div>
+            <h5 class="card-title fw-bold fs-6 mb-2">${product.name}</h5>
+            <div class="mt-auto d-flex align-items-center justify-content-between pt-2">
+              <span class="fs-5 fw-bold text-primary">$${product.price.toFixed(2)}</span>
+              <button class="btn btn-outline-primary btn-sm rounded-circle p-2" onclick="addToCart(${product.id})">
+                <i class="bi bi-plus-lg"></i>
+              </button>
             </div>
           </div>
         </div>
-      `).join('');
+      </div>
+    `).join('');
+  }
+
+  // Cart Functions (Keep existing cart UI logic)
+  function addToCart(productId) {
+    const product = products.find(p => p.id === productId);
+    const existing = cart.find(item => item.id === productId);
+    existing ? existing.qty++ : cart.push({ ...product, qty: 1 });
+    updateCartUI();
+  }
+
+  function updateQty(productId, change) {
+    const item = cart.find(i => i.id === productId);
+    if (item) {
+      item.qty += change;
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== productId);
+    }
+    updateCartUI();
+  }
+
+  function removeItem(productId) {
+    cart = cart.filter(i => i.id !== productId);
+    updateCartUI();
+  }
+
+  function updateCartUI() {
+    const container = document.getElementById("cartItemsContainer");
+    const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+    const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+    document.getElementById("cartBadge").textContent = totalItems;
+    document.getElementById("cartTotal").textContent = `$${totalPrice.toFixed(2)}`;
+    document.getElementById("checkoutTotal").textContent = `$${totalPrice.toFixed(2)}`;
+    document.getElementById("checkoutBtn").disabled = cart.length === 0;
+
+    if (cart.length === 0) {
+      container.innerHTML = `<div class="text-center py-5 text-muted"><i class="bi bi-cart-x display-1"></i><p class="mt-3">Your cart is currently empty.</p></div>`;
+      return;
     }
 
-    // Add Product to Cart
-    function addToCart(productId) {
-      const product = products.find(p => p.id === productId);
-      const existing = cart.find(item => item.id === productId);
-
-      if (existing) {
-        existing.qty++;
-      } else {
-        cart.push({ ...product, qty: 1 });
-      }
-
-      updateCartUI();
-    }
-
-    // Edit Cart Quantity
-    function updateQty(productId, change) {
-      const item = cart.find(i => i.id === productId);
-      if (item) {
-        item.qty += change;
-        if (item.qty <= 0) {
-          cart = cart.filter(i => i.id !== productId);
-        }
-      }
-      updateCartUI();
-    }
-
-    // Remove Item from Cart
-    function removeItem(productId) {
-      cart = cart.filter(i => i.id !== productId);
-      updateCartUI();
-    }
-
-    // Render & Update Cart Display
-    function updateCartUI() {
-      const container = document.getElementById("cartItemsContainer");
-      const badge = document.getElementById("cartBadge");
-      const totalEl = document.getElementById("cartTotal");
-      const checkoutTotalEl = document.getElementById("checkoutTotal");
-      const checkoutBtn = document.getElementById("checkoutBtn");
-
-      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
-      const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-
-      badge.textContent = totalItems;
-      totalEl.textContent = `$${totalPrice.toFixed(2)}`;
-      checkoutTotalEl.textContent = `$${totalPrice.toFixed(2)}`;
-      checkoutBtn.disabled = cart.length === 0;
-
-      if (cart.length === 0) {
-        container.innerHTML = `
-          <div class="text-center py-5 text-muted">
-            <i class="bi bi-cart-x display-1"></i>
-            <p class="mt-3">Your cart is currently empty.</p>
+    container.innerHTML = cart.map(item => `
+      <div class="d-flex align-items-center gap-3 mb-3 p-2 border rounded-3 bg-white">
+        <img src="${item.image}" class="cart-img" alt="${item.name}">
+        <div class="flex-grow-1">
+          <h6 class="mb-0 fw-bold small">${item.name}</h6>
+          <small class="text-muted">$${item.price.toFixed(2)} each</small>
+          <div class="d-flex align-items-center gap-2 mt-1">
+            <button class="btn btn-light btn-sm border py-0 px-2" onclick="updateQty(${item.id}, -1)">-</button>
+            <span class="small fw-bold">${item.qty}</span>
+            <button class="btn btn-light btn-sm border py-0 px-2" onclick="updateQty(${item.id}, 1)">+</button>
           </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = cart.map(item => `
-        <div class="d-flex align-items-center gap-3 mb-3 p-2 border rounded-3 bg-white">
-          <img src="${item.image}" class="cart-img" alt="${item.name}">
-          <div class="flex-grow-1">
-            <h6 class="mb-0 fw-bold small">${item.name}</h6>
-            <small class="text-muted">$${item.price.toFixed(2)} each</small>
-            <div class="d-flex align-items-center gap-2 mt-1">
-              <button class="btn btn-light btn-sm border py-0 px-2" onclick="updateQty(${item.id}, -1)">-</button>
-              <span class="small fw-bold">${item.qty}</span>
-              <button class="btn btn-light btn-sm border py-0 px-2" onclick="updateQty(${item.id}, 1)">+</button>
-            </div>
-          </div>
-          <button class="btn btn-link text-danger p-1" onclick="removeItem(${item.id})">
-            <i class="bi bi-trash"></i>
-          </button>
         </div>
-      `).join('');
-    }
+        <button class="btn btn-link text-danger p-1" onclick="removeItem(${item.id})"><i class="bi bi-trash"></i></button>
+      </div>
+    `).join('');
+  }
 
-    // Auth & Checkout Handlers
-    function handleLogin(e) {
-      e.preventDefault();
-      alert("Successfully logged in!");
-      bootstrap.Modal.getInstance(document.getElementById('loginModal')).hide();
-    }
+  // 2. Signup Handler
+  async function handleSignup(e) {
+    e.preventDefault();
+    const inputs = e.target.querySelectorAll("input");
+    const res = await fetch(`${API_URL}/auth/signup`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fullName: inputs[0].value,
+        email: inputs[1].value,
+        password: inputs[2].value,
+      }),
+    });
+    const data = await res.json();
+    alert(data.message);
+    if (res.ok) bootstrap.Modal.getInstance(document.getElementById("signupModal")).hide();
+  }
 
-    function handleSignup(e) {
-      e.preventDefault();
-      alert("Account registered successfully!");
-      bootstrap.Modal.getInstance(document.getElementById('signupModal')).hide();
-    }
+  // 3. Login Handler
+  async function handleLogin(e) {
+    e.preventDefault();
+    const inputs = e.target.querySelectorAll("input");
+    const res = await fetch(`${API_URL}/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: inputs[0].value,
+        password: inputs[1].value,
+      }),
+    });
+    const data = await res.json();
+    alert(data.message);
+    if (res.ok) bootstrap.Modal.getInstance(document.getElementById("loginModal")).hide();
+  }
 
-    function handleCheckout(e) {
-      e.preventDefault();
-      alert("Order placed successfully! Thank you for shopping with TechVault.");
+  // 4. Checkout Handler
+  async function handleCheckout(e) {
+    e.preventDefault();
+    const inputs = e.target.querySelectorAll("input");
+    const paymentMethod = e.target.querySelector("select").value;
+    const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+    const res = await fetch(`${API_URL}/orders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        firstName: inputs[0].value,
+        lastName: inputs[1].value,
+        email: inputs[2].value,
+        shippingAddress: inputs[3].value,
+        paymentMethod,
+        items: cart,
+        total,
+      }),
+    });
+    const data = await res.json();
+    alert(data.message);
+    if (res.ok) {
       cart = [];
       updateCartUI();
-      bootstrap.Modal.getInstance(document.getElementById('checkoutModal')).hide();
+      bootstrap.Modal.getInstance(document.getElementById("checkoutModal")).hide();
     }
+  }
 
-    // Initialize Store
-    renderProducts();
-    updateCartUI();
-  </script>
+  loadProducts();
+  updateCartUI();
+</script>
 </body>
 </html>
