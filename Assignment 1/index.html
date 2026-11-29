@@ -1,38 +1,45 @@
-<!DOCTYPE html>
+<!DOCTYPE html> <!-- HTML5 document declaration -->
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="UTF-8"> <!-- Emojis aur characters support ke liye -->
   <title>ConnecFriend - Login</title>
-  <!-- Tailwind CSS CDN -->
+  <!-- Tailwind CSS CDN link (styling ke liye) -->
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
+<!-- flex + items-center + justify-center = login box ko screen ke bilkul center mein lane ke liye -->
 <body class="bg-slate-950 text-white min-h-screen flex items-center justify-center p-5">
 
+  <!-- Login Card Container -->
   <div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl max-w-md w-full shadow-xl">
     <h1 class="text-3xl font-black text-emerald-400 mb-2">ConnecFriend</h1>
     <p class="text-slate-400 text-sm mb-6">Sign in to your account</p>
 
-    <!-- Simple Login Form -->
+    <!-- Login Form: submit hone par handleLogin() chalega -->
     <form onsubmit="handleLogin(event)">
       <label class="block mb-4 text-sm font-semibold">
         Username
+        <!-- Username input (id se JS value uthayega, required se khali submit nahi hoga) -->
         <input id="username" type="text" required class="w-full mt-1 p-3 rounded-xl bg-slate-950 border border-slate-800 text-white outline-none focus:border-emerald-400">
       </label>
 
       <label class="block mb-6 text-sm font-semibold">
         Password
+        <!-- Password input (dots mein text dikhane ke liye type="password") -->
         <input id="password" type="password" required class="w-full mt-1 p-3 rounded-xl bg-slate-950 border border-slate-800 text-white outline-none focus:border-emerald-400">
       </label>
 
+      <!-- Submit button -->
       <button type="submit" class="w-full bg-emerald-400 text-slate-950 font-black p-3 rounded-xl hover:bg-emerald-300 transition">Sign In</button>
     </form>
 
+    <!-- Demo Login Info Box -->
     <div class="mt-6 p-3 bg-slate-950 rounded-xl text-xs text-slate-400 border border-slate-800">
       <p class="font-bold text-slate-200">Demo Account:</p>
       <p>Username: <code class="text-emerald-400">alice</code> | Password: <code class="text-emerald-400">wonderland</code></p>
     </div>
   </div>
 
+  <!-- External JavaScript file link -->
   <script src="js/app.js"></script>
 </body>
 </html>

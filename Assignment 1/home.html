@@ -3,63 +3,73 @@
 <head>
   <meta charset="UTF-8">
   <title>ConnecFriend - Home</title>
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen p-4 sm:p-6">
 
-  <!-- Header Navbar -->
+  <!-- Header Navbar: max-w-5xl mx-auto (center), flex justify-between (left-center-right) -->
   <header class="max-w-5xl mx-auto flex items-center justify-between p-4 bg-slate-900 border border-slate-800 rounded-full mb-8">
     <a href="home.html" class="font-black text-xl text-emerald-400">ConnecFriend</a>
     <nav class="flex gap-4 text-sm">
       <a href="home.html" class="text-emerald-400 font-bold">Home</a>
       <a href="profile.html" class="text-slate-400 hover:text-white">Profile & People</a>
     </nav>
+    <!-- Logout button: localStorage se session hata kar login page par bhejega -->
     <button onclick="logout()" class="text-xs text-amber-400 font-bold border border-amber-400/20 px-3 py-1.5 rounded-full hover:bg-amber-400/10">Sign Out</button>
   </header>
 
+  <!-- Main Grid: Mobile par 1 column, bari screen (lg) par 3 columns -->
   <main class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
     
-    <!-- Feed Area -->
+    <!-- Left Feed Area: lg:col-span-2 (3 mein se 2 columns ki width lega) -->
     <section class="lg:col-span-2 space-y-6">
       
-      <!-- Create Post Widget -->
+      <!-- Create Post Box -->
       <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
         <h2 class="font-bold text-lg mb-3">Share an Update</h2>
+        <!-- Post text likhne ka area -->
         <textarea id="postContent" placeholder="What's on your mind?" class="w-full p-3 rounded-xl bg-slate-950 border border-slate-800 text-sm mb-3 outline-none focus:border-emerald-400" rows="3"></textarea>
         
         <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
-          <!-- Share with All vs Specific Friends Option -->
+          <!-- Audience Radio Buttons: All Friends vs Some Friends -->
           <div class="flex items-center gap-3">
             <label class="flex items-center gap-1 cursor-pointer">
+              <!-- "all" select hone par friendPicker chup jayega -->
               <input type="radio" name="audience" value="all" checked onclick="toggleFriendPicker(false)" class="accent-emerald-400"> All Friends
             </label>
             <label class="flex items-center gap-1 cursor-pointer">
+              <!-- "some" select hone par friendPicker show hoga -->
               <input type="radio" name="audience" value="some" onclick="toggleFriendPicker(true)" class="accent-emerald-400"> Some Friends
             </label>
           </div>
+          <!-- Post save karne ka button -->
           <button onclick="createPost()" class="bg-emerald-400 text-slate-950 font-bold px-4 py-2 rounded-xl hover:bg-emerald-300">Share Post</button>
         </div>
 
-        <!-- Friend Selector Checkboxes -->
+        <!-- Hidden Div: JS isme friends ke checkboxes render karega -->
         <div id="friendPicker" class="hidden mt-3 p-3 bg-slate-950 rounded-xl border border-slate-800 grid grid-cols-2 gap-2 text-xs"></div>
       </div>
 
-      <!-- Feed Container -->
+      <!-- Feed Container: JS iske andar saari filtered & sorted posts render karega -->
       <div id="feedContainer" class="space-y-4"></div>
     </section>
 
-    <!-- Sidebar: Private Message UI -->
-    <aside class="space-y-6">
+    <!-- Right Sidebar (3rd Column): Private Messaging UI -->
+    <aside class="space-y-6 position:fixed order-first lg:order-none">
       <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
         <h2 class="font-bold text-lg mb-1">💬 Private Messages</h2>
         <p class="text-xs text-slate-400 mb-4">Message any user (friends or non-friends)</p>
 
+        <!-- Member Select Dropdown: change hone par us user ki chat load hogi -->
         <label class="block text-xs font-semibold mb-2">Select Member:
           <select id="chatUser" onchange="loadMessages()" class="w-full mt-1 p-2 rounded-xl bg-slate-950 border border-slate-800 text-white outline-none"></select>
         </label>
 
+        <!-- Chat History Box: fixed height (h-40) aur vertical scroll (overflow-y-auto) -->
         <div id="messageHistory" class="h-40 overflow-y-auto bg-slate-950 border border-slate-800 p-3 rounded-xl mb-3 text-xs space-y-2"></div>
 
+        <!-- Message Input + Send Button (flex-1 se input bachi hui poori width lega) -->
         <div class="flex gap-2">
           <input id="messageText" type="text" placeholder="Write message..." class="flex-1 p-2 rounded-xl bg-slate-950 border border-slate-800 text-xs outline-none focus:border-amber-400">
           <button onclick="sendMessage()" class="bg-amber-400 text-slate-950 font-bold px-3 py-2 rounded-xl text-xs hover:bg-amber-300">Send</button>
@@ -70,6 +80,7 @@
   </main>
 
   <script src="js/app.js"></script>
+  <!-- Page load hote hi auth check, feed aur chat initialize karne ke liye -->
   <script>initHome();</script>
 </body>
 </html>

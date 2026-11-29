@@ -1,0 +1,316 @@
+{
+  "info": {
+    "name": "FixFlow API Collection",
+    "_postman_id": "fixflow-api-collection-v1",
+    "description": "End-to-end API collection for FixFlow Campus Maintenance and Service Dispatch System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Auth - Register Requester (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.test('Wrapped success response', () => pm.expect(json.success).to.eql(true));",
+              "pm.test('Role forced to REQUESTER', () => pm.expect(json.data.role).to.eql('REQUESTER'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Test Student\",\n  \"email\": \"student.demo@fixflow.edu\",\n  \"password\": \"Student123\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/register"
+      }
+    },
+    {
+      "name": "2. Auth - Reject Role Escalation (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 400', () => pm.response.to.have.status(400));"],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Escalation User\",\n  \"email\": \"escalate@fixflow.edu\",\n  \"password\": \"Student123\",\n  \"role\": \"DISPATCHER\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/register"
+      }
+    },
+    {
+      "name": "3. Auth - Login Requester1 (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.environment.set('requesterToken', json.data.accessToken);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"requester1@fixflow.edu\",\n  \"password\": \"{{demoPassword}}\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "4. Auth - Login Dispatcher (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.environment.set('dispatcherToken', json.data.accessToken);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"dispatcher@fixflow.edu\",\n  \"password\": \"{{demoPassword}}\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "5. Auth - Login Tech1 (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.environment.set('technicianToken', json.data.accessToken);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"tech1@fixflow.edu\",\n  \"password\": \"{{demoPassword}}\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "6. Categories - List Active (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 200', () => pm.response.to.have.status(200));"],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{requesterToken}}" }],
+        "url": "{{baseUrl}}/categories"
+      }
+    },
+    {
+      "name": "7. Requests - Reject Unauthenticated (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 401', () => pm.response.to.have.status(401));"],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/requests"
+      }
+    },
+    {
+      "name": "8. Requests - Create Request (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.environment.set('createdRequestId', json.data.id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{requesterToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Sparking power socket in Room 210\",\n  \"description\": \"The wall outlet near the projector podium sparks whenever a charger is plugged in.\",\n  \"categoryId\": 1,\n  \"building\": \"Academic Block A\",\n  \"room\": \"210\",\n  \"priority\": \"HIGH\"\n}"
+        },
+        "url": "{{baseUrl}}/requests"
+      }
+    },
+    {
+      "name": "9. Requests - Assign Technician (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 200', () => pm.response.to.have.status(200));"],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{dispatcherToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"technicianId\": 3\n}"
+        },
+        "url": "{{baseUrl}}/requests/{{createdRequestId}}/assign"
+      }
+    },
+    {
+      "name": "10. Requests - Start Work (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 200', () => pm.response.to.have.status(200));"],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{technicianToken}}" }],
+        "url": "{{baseUrl}}/requests/{{createdRequestId}}/start"
+      }
+    },
+    {
+      "name": "11. Requests - Resolve Work (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 200', () => pm.response.to.have.status(200));"],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{technicianToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"resolutionNote\": \"Replaced damaged power socket and tested voltage output safely.\"\n}"
+        },
+        "url": "{{baseUrl}}/requests/{{createdRequestId}}/resolve"
+      }
+    },
+    {
+      "name": "12. Requests - Close Request (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 200', () => pm.response.to.have.status(200));"],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{requesterToken}}" }],
+        "url": "{{baseUrl}}/requests/{{createdRequestId}}/close"
+      }
+    },
+    {
+      "name": "13. Requests - Submit Feedback (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 201', () => pm.response.to.have.status(201));"],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{requesterToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rating\": 5,\n  \"comment\": \"Fast and safe repair.\"\n}"
+        },
+        "url": "{{baseUrl}}/requests/{{createdRequestId}}/feedback"
+      }
+    },
+    {
+      "name": "14. Dashboard - Dispatcher Summary (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.test('Status is 200', () => pm.response.to.have.status(200));"],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{dispatcherToken}}" }],
+        "url": "{{baseUrl}}/dashboard"
+      }
+    }
+  ]
+}
