@@ -1,3 +1,4 @@
+import { StoreStorageService } from '../database/store-storage.service';
 import { CreateOrderDto } from './dto/create-order.dto';
 export interface Order {
     id: number;
@@ -17,10 +18,11 @@ export interface Order {
     createdAt: string;
 }
 export declare class OrdersService {
-    private orders;
-    create(dto: CreateOrderDto, userId: number): {
+    private readonly storage;
+    constructor(storage: StoreStorageService);
+    create(dto: CreateOrderDto, userId: number): Promise<{
         message: string;
         order: Order;
-    };
-    findAll(): Order[];
+    }>;
+    findAll(): Promise<Order[]>;
 }

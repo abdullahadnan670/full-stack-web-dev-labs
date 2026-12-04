@@ -5,7 +5,7 @@ export declare class AuthController {
     private readonly authService;
     private readonly logger;
     constructor(authService: AuthService);
-    signup(dto: SignupDto): {
+    signup(dto: SignupDto): Promise<{
         message: string;
         user: {
             id: number;
@@ -13,8 +13,8 @@ export declare class AuthController {
             email: string;
             role: string;
         };
-    };
-    login(dto: LoginDto): {
+    }>;
+    login(dto: LoginDto): Promise<{
         message: string;
         accessToken: string;
         user: {
@@ -23,5 +23,5 @@ export declare class AuthController {
             fullName: string;
             role: string;
         };
-    };
+    }>;
 }

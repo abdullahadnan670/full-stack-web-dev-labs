@@ -15,6 +15,7 @@ const auth_guard_1 = require("./common/guards/auth.guard");
 const roles_guard_1 = require("./common/guards/roles.guard");
 const response_transform_interceptor_1 = require("./common/interceptors/response-transform.interceptor");
 const logger_middleware_1 = require("./common/middleware/logger.middleware");
+const database_module_1 = require("./database/database.module");
 const orders_module_1 = require("./orders/orders.module");
 const products_module_1 = require("./products/products.module");
 const reviews_module_1 = require("./reviews/reviews.module");
@@ -26,7 +27,13 @@ let AppModule = class AppModule {
 exports.AppModule = AppModule;
 exports.AppModule = AppModule = __decorate([
     (0, common_1.Module)({
-        imports: [products_module_1.ProductsModule, reviews_module_1.ReviewsModule, auth_module_1.AuthModule, orders_module_1.OrdersModule],
+        imports: [
+            database_module_1.DatabaseModule,
+            products_module_1.ProductsModule,
+            reviews_module_1.ReviewsModule,
+            auth_module_1.AuthModule,
+            orders_module_1.OrdersModule,
+        ],
         providers: [
             { provide: core_1.APP_GUARD, useClass: auth_guard_1.AuthGuard },
             { provide: core_1.APP_GUARD, useClass: roles_guard_1.RolesGuard },

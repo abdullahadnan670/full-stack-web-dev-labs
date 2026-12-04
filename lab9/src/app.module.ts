@@ -6,12 +6,19 @@ import { AuthGuard } from './common/guards/auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 import { ResponseTransformInterceptor } from './common/interceptors/response-transform.interceptor';
 import { LoggerMiddleware } from './common/middleware/logger.middleware';
+import { DatabaseModule } from './database/database.module';
 import { OrdersModule } from './orders/orders.module';
 import { ProductsModule } from './products/products.module';
 import { ReviewsModule } from './reviews/reviews.module';
 
 @Module({
-  imports: [ProductsModule, ReviewsModule, AuthModule, OrdersModule],
+  imports: [
+    DatabaseModule,
+    ProductsModule,
+    ReviewsModule,
+    AuthModule,
+    OrdersModule,
+  ],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },

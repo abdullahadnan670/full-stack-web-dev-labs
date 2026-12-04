@@ -8,9 +8,9 @@ export declare class OrdersController {
     constructor(ordersService: OrdersService);
     create(dto: CreateOrderDto, req: Request & {
         user: AuthUserPayload;
-    }): {
+    }): Promise<{
         message: string;
         order: import("./orders.service").Order;
-    };
-    findAll(): import("./orders.service").Order[];
+    }>;
+    findAll(): Promise<import("./orders.service").Order[]>;
 }

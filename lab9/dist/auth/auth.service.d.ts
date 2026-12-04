@@ -1,3 +1,4 @@
+import { StoreStorageService } from '../database/store-storage.service';
 import { LoginDto } from './dto/login.dto';
 import { SignupDto } from './dto/signup.dto';
 export interface User {
@@ -8,8 +9,10 @@ export interface User {
     role: string;
 }
 export declare class AuthService {
-    private users;
-    signup(dto: SignupDto): {
+    private readonly storage;
+    private readonly initialUsers;
+    constructor(storage: StoreStorageService);
+    signup(dto: SignupDto): Promise<{
         message: string;
         user: {
             id: number;
@@ -17,8 +20,8 @@ export declare class AuthService {
             email: string;
             role: string;
         };
-    };
-    login(dto: LoginDto): {
+    }>;
+    login(dto: LoginDto): Promise<{
         message: string;
         accessToken: string;
         user: {
@@ -27,5 +30,5 @@ export declare class AuthService {
             fullName: string;
             role: string;
         };
-    };
+    }>;
 }

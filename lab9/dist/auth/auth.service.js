@@ -5,11 +5,16 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthService = void 0;
 const common_1 = require("@nestjs/common");
+const store_storage_service_1 = require("../database/store-storage.service");
 let AuthService = class AuthService {
-    users = [
+    storage;
+    initialUsers = [
         {
             id: 1,
             fullName: 'Demo Customer',
@@ -18,20 +23,24 @@ let AuthService = class AuthService {
             role: 'USER',
         },
     ];
-    signup(dto) {
+    constructor(storage) {
+        this.storage = storage;
+    }
+    async signup(dto) {
+        const users = await this.storage.read('users', this.initialUsers);
         const email = dto.email.trim().toLowerCase();
-        const exists = this.users.find((u) => u.email === email);
+        const exists = users.find((u) => u.email === email);
         if (exists) {
             throw new common_1.BadRequestException('Email is already registered');
         }
         const newUser = {
-            id: this.users.length + 1,
+            id: users.reduce((highestId, user) => Math.max(highestId, user.id), 0) + 1,
             fullName: dto.fullName.trim(),
             email,
             password: dto.password,
             role: 'USER',
         };
-        this.users.push(newUser);
+        await this.storage.write('users', [...users, newUser]);
         return {
             message: 'Account registered successfully',
             user: {
@@ -42,9 +51,10 @@ let AuthService = class AuthService {
             },
         };
     }
-    login(dto) {
+    async login(dto) {
+        const users = await this.storage.read('users', this.initialUsers);
         const email = dto.email.trim().toLowerCase();
-        const user = this.users.find((u) => u.email === email && u.password === dto.password);
+        const user = users.find((u) => u.email === email && u.password === dto.password);
         if (!user) {
             throw new common_1.UnauthorizedException('Invalid email or password');
         }
@@ -64,6 +74,7 @@ let AuthService = class AuthService {
 };
 exports.AuthService = AuthService;
 exports.AuthService = AuthService = __decorate([
-    (0, common_1.Injectable)()
+    (0, common_1.Injectable)(),
+    __metadata("design:paramtypes", [store_storage_service_1.StoreStorageService])
 ], AuthService);
 //# sourceMappingURL=auth.service.js.map

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { StoreStorageService } from '../database/store-storage.service';
 import { CreateReviewDto } from './dto/create-review.dto';
 
 export interface Review {
@@ -10,7 +11,7 @@ export interface Review {
 
 @Injectable()
 export class ReviewsService {
-  private reviews: Review[] = [
+  private readonly initialReviews: Review[] = [
     {
       id: 1,
       author: 'Sarah Jenkins',
@@ -34,18 +35,23 @@ export class ReviewsService {
     },
   ];
 
-  findAll(): Review[] {
-    return this.reviews;
+  constructor(private readonly storage: StoreStorageService) {}
+
+  findAll(): Promise<Review[]> {
+    return this.storage.read('reviews', this.initialReviews);
   }
 
-  create(dto: CreateReviewDto): Review {
+  async create(dto: CreateReviewDto): Promise<Review> {
+    const reviews = await this.findAll();
     const newReview: Review = {
-      id: this.reviews.length + 1,
+      id:
+        reviews.reduce((highestId, review) => Math.max(highestId, review.id), 0) +
+        1,
       author: dto.author.trim(),
       rating: dto.rating,
       comment: dto.comment.trim(),
     };
-    this.reviews.push(newReview);
+    await this.storage.write('reviews', [...reviews, newReview]);
     return newReview;
   }
 }

@@ -3,6 +3,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { StoreStorageService } from '../database/store-storage.service';
 import { LoginDto } from './dto/login.dto';
 import { SignupDto } from './dto/signup.dto';
 
@@ -16,7 +17,7 @@ export interface User {
 
 @Injectable()
 export class AuthService {
-  private users: User[] = [
+  private readonly initialUsers: User[] = [
     {
       id: 1,
       fullName: 'Demo Customer',
@@ -26,21 +27,25 @@ export class AuthService {
     },
   ];
 
-  signup(dto: SignupDto) {
+  constructor(private readonly storage: StoreStorageService) {}
+
+  async signup(dto: SignupDto) {
+    const users = await this.storage.read('users', this.initialUsers);
     const email = dto.email.trim().toLowerCase();
-    const exists = this.users.find((u) => u.email === email);
+    const exists = users.find((u) => u.email === email);
     if (exists) {
       throw new BadRequestException('Email is already registered');
     }
 
     const newUser: User = {
-      id: this.users.length + 1,
+      id:
+        users.reduce((highestId, user) => Math.max(highestId, user.id), 0) + 1,
       fullName: dto.fullName.trim(),
       email,
       password: dto.password,
       role: 'USER',
     };
-    this.users.push(newUser);
+    await this.storage.write('users', [...users, newUser]);
 
     return {
       message: 'Account registered successfully',
@@ -53,9 +58,10 @@ export class AuthService {
     };
   }
 
-  login(dto: LoginDto) {
+  async login(dto: LoginDto) {
+    const users = await this.storage.read('users', this.initialUsers);
     const email = dto.email.trim().toLowerCase();
-    const user = this.users.find(
+    const user = users.find(
       (u) => u.email === email && u.password === dto.password,
     );
     if (!user) {

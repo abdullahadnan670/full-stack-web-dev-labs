@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { StoreStorageService } from '../database/store-storage.service';
 
 export interface Product {
   id: number;
@@ -10,7 +11,7 @@ export interface Product {
 
 @Injectable()
 export class ProductsService {
-  private products: Product[] = [
+  private readonly initialProducts: Product[] = [
     {
       id: 1,
       name: 'Wireless Headphones',
@@ -45,12 +46,15 @@ export class ProductsService {
     },
   ];
 
-  findAll(): Product[] {
-    return this.products;
+  constructor(private readonly storage: StoreStorageService) {}
+
+  findAll(): Promise<Product[]> {
+    return this.storage.read('products', this.initialProducts);
   }
 
-  findOne(id: number): Product {
-    const product = this.products.find((p) => p.id === id);
+  async findOne(id: number): Promise<Product> {
+    const products = await this.findAll();
+    const product = products.find((p) => p.id === id);
     if (!product) {
       throw new NotFoundException(`Product #${id} not found`);
     }

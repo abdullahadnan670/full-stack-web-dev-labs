@@ -4,6 +4,6 @@ export declare class ReviewsController {
     private readonly reviewsService;
     private readonly logger;
     constructor(reviewsService: ReviewsService);
-    findAll(): import("./reviews.service").Review[];
-    create(dto: CreateReviewDto): import("./reviews.service").Review;
+    findAll(): Promise<import("./reviews.service").Review[]>;
+    create(dto: CreateReviewDto): Promise<import("./reviews.service").Review>;
 }

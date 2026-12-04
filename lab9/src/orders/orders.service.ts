@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { StoreStorageService } from '../database/store-storage.service';
 import { CreateOrderDto } from './dto/create-order.dto';
 
 export interface Order {
@@ -16,11 +17,13 @@ export interface Order {
 
 @Injectable()
 export class OrdersService {
-  private orders: Order[] = [];
+  constructor(private readonly storage: StoreStorageService) {}
 
-  create(dto: CreateOrderDto, userId: number) {
+  async create(dto: CreateOrderDto, userId: number) {
+    const orders = await this.storage.read<Order[]>('orders', []);
     const newOrder: Order = {
-      id: this.orders.length + 1,
+      id:
+        orders.reduce((highestId, order) => Math.max(highestId, order.id), 0) + 1,
       userId,
       firstName: dto.firstName.trim(),
       lastName: dto.lastName.trim(),
@@ -31,7 +34,7 @@ export class OrdersService {
       total: dto.total,
       createdAt: new Date().toISOString(),
     };
-    this.orders.push(newOrder);
+    await this.storage.write('orders', [...orders, newOrder]);
 
     return {
       message: 'Order placed successfully!',
@@ -39,7 +42,7 @@ export class OrdersService {
     };
   }
 
-  findAll(): Order[] {
-    return this.orders;
+  findAll(): Promise<Order[]> {
+    return this.storage.read('orders', []);
   }
 }
