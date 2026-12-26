@@ -1,0 +1,92 @@
+name: Lab 12 - E-Commerce Docker CI/CD
+
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - 'lab12/**'
+      - '.github/workflows/lab12-ci-cd.yml'
+  pull_request:
+    branches: [master, main]
+    paths:
+      - 'lab12/**'
+  workflow_dispatch:
+
+jobs:
+  ci:
+    name: Build & Test (Backend + Frontend)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install, Build & Test Backend
+        working-directory: lab12/backend
+        env:
+          DATABASE_URL: ''
+        run: |
+          npm ci
+          npm run build
+          npm run test:e2e
+
+      - name: Install & Build Frontend
+        working-directory: lab12/frontend
+        run: |
+          npm ci
+          npm run build
+
+  cd:
+    name: Build & Push Docker Images + Deploy
+    needs: ci
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry (ghcr.io)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set lowercase owner
+        id: meta
+        run: echo "owner=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Build and Push Backend Docker Image
+        uses: docker/build-push-action@v6
+        with:
+          context: lab12/backend
+          push: true
+          tags: |
+            ghcr.io/${{ steps.meta.outputs.owner }}/lab12-backend:latest
+            ghcr.io/${{ steps.meta.outputs.owner }}/lab12-backend:${{ github.sha }}
+
+      - name: Build and Push Frontend Docker Image
+        uses: docker/build-push-action@v6
+        with:
+          context: lab12/frontend
+          push: true
+          build-args: |
+            VITE_API_URL=${{ vars.VITE_API_URL || 'http://localhost:3000' }}
+          tags: |
+            ghcr.io/${{ steps.meta.outputs.owner }}/lab12-frontend:latest
+            ghcr.io/${{ steps.meta.outputs.owner }}/lab12-frontend:${{ github.sha }}
+
+      - name: Trigger Render Backend Deploy (if configured)
+        if: secrets.RENDER_BACKEND_DEPLOY_HOOK != ''
+        run: curl -fsS -X POST "${{ secrets.RENDER_BACKEND_DEPLOY_HOOK }}"
+
+      - name: Trigger Render Frontend Deploy (if configured)
+        if: secrets.RENDER_FRONTEND_DEPLOY_HOOK != ''
+        run: curl -fsS -X POST "${{ secrets.RENDER_FRONTEND_DEPLOY_HOOK }}"
