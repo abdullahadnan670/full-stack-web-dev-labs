@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/requests"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{requesterToken}}
+body:
+  type: text
+  content: |-
+    {
+      "title": "Sparking power socket in Room 210",
+      "description": "The wall outlet near the projector podium sparks whenever a charger is plugged in.",
+      "categoryId": 1,
+      "building": "Academic Block A",
+      "room": "210",
+      "priority": "HIGH"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 201', () => pm.response.to.have.status(201));
+      const json = pm.response.json();
+      pm.environment.set('createdRequestId', json.data.id);
+    language: text/javascript
+order: 8000

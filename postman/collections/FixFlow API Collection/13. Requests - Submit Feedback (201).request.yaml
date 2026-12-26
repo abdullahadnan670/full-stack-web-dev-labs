@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/requests/{{createdRequestId}}/feedback"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{requesterToken}}
+body:
+  type: text
+  content: |-
+    {
+      "rating": 5,
+      "comment": "Fast and safe repair."
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('Status is 201', () => pm.response.to.have.status(201));
+    language: text/javascript
+order: 13000

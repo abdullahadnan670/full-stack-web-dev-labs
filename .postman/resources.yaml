@@ -1,0 +1,15 @@
+# Use this workspace to collaborate
+workspace:
+  id: b75e8c8f-b04f-48a4-8812-2737a7289705
+
+localResources:
+  collections:
+    - ../assignment 2/postman/FixFlow.postman_collection.json
+    - ../assignment 3/postman/FixFlow.postman_collection.json
+  environments:
+    - ../assignment 2/postman/FixFlow.postman_environment.json
+    - ../assignment 3/postman/FixFlow.postman_environment.json
+
+cloudResources:
+  collections:
+    ../postman/collections/FixFlow API Collection: 874f426a-c532-4106-83ac-c9da0d9af2f7
